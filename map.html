@@ -27,7 +27,7 @@
 <!-- build_dataset.py --emit 이 만든 파일. 없으면 아래 SAMPLE 로 대체됩니다.
      ?v= 는 publish_site.py 가 데이터 해시로 바꿔 넣습니다. 데이터가 바뀌면 주소가 달라져서
      예전에 받아둔 파일(브라우저 캐시) 대신 새 파일을 받습니다. -->
-<script src="data/apts.js?v=adc282cb" onerror="window.__noLive=1"></script>
+<script src="data/apts.js?v=89c35cd9" onerror="window.__noLive=1"></script>
 <script>
 /* 경기 1단계(베타) — 추천 앱에서 경기를 포함해 점수를 매겼거나 주소에 r=gg1 이 있으면 경기 데이터도 받습니다.
    경기 단지 번호는 서울 3,355곳 뒤에 이어 붙으므로 앱과 같은 순서로 붙여야 점수가 맞습니다. */
@@ -36,7 +36,7 @@ window.JT_REGION = (() => {
   try { const d = JSON.parse(localStorage.getItem("jipteo:scores") || "null"); return d && d.region === "gg1" ? "gg1" : "seoul"; }
   catch (e) { return "seoul"; }
 })();
-if (window.JT_REGION === "gg1") document.write('<script src="data/apts_gg1.js?v=4231cb8c" onerror="window.__noGG=1"><\/script>');
+if (window.JT_REGION === "gg1") document.write('<script src="data/apts_gg1.js?v=b942aca2" onerror="window.__noGG=1"><\/script>');
 </script>
 
 <style>
@@ -188,7 +188,7 @@ function readScores() {
   } catch (e) { return null; }        // 사생활 보호 모드 등에서 접근이 막힐 수 있다
 }
 const SCORES = readScores();
-const MAP_VERSION = "2026-12-13-adc2";     // 배포된 파일이 최신인지 확인용
+const MAP_VERSION = "2026-12-13-89c3";     // 배포된 파일이 최신인지 확인용
 
 const HASH = new URLSearchParams(location.hash.slice(1));
 const PICK = (HASH.get("pick") || "").split(",").filter(x=>x!=="").map(Number);
@@ -366,8 +366,8 @@ function init(){
 
       el.onclick=()=>{
         if(open) open.close();
-        const rt=(r.a.recent||[]).map(([d,ar,f,v])=>
-          `<tr><td>${d}</td><td>${ar}㎡ ${f}층</td><td>${won(v)}</td></tr>`).join("");
+        const rt=(r.a.recent||[]).map(([d,ar,f,v,odd])=>
+          `<tr${odd?' style="opacity:.55"':""}><td>${d}${odd?" (시세 제외)":""}</td><td>${ar}㎡ ${f}층</td><td>${won(v)}</td></tr>`).join("");
         open=new kakao.maps.InfoWindow({position:pos, content:
           `<div class="iw"><b>${r.a.name}</b><br>
              <span style="color:#717b77">${r.a.gu} ${r.a.dong} · ${r.a.year}년 준공</span>
