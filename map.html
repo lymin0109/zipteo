@@ -27,7 +27,17 @@
 <!-- build_dataset.py --emit 이 만든 파일. 없으면 아래 SAMPLE 로 대체됩니다.
      ?v= 는 publish_site.py 가 데이터 해시로 바꿔 넣습니다. 데이터가 바뀌면 주소가 달라져서
      예전에 받아둔 파일(브라우저 캐시) 대신 새 파일을 받습니다. -->
-<script src="data/apts.js?v=065debed" onerror="window.__noLive=1"></script>
+<script src="data/apts.js?v=adc282cb" onerror="window.__noLive=1"></script>
+<script>
+/* 경기 1단계(베타) — 추천 앱에서 경기를 포함해 점수를 매겼거나 주소에 r=gg1 이 있으면 경기 데이터도 받습니다.
+   경기 단지 번호는 서울 3,355곳 뒤에 이어 붙으므로 앱과 같은 순서로 붙여야 점수가 맞습니다. */
+window.JT_REGION = (() => {
+  if (/(^#|[#&])r=gg1\b/.test(location.hash)) return "gg1";
+  try { const d = JSON.parse(localStorage.getItem("jipteo:scores") || "null"); return d && d.region === "gg1" ? "gg1" : "seoul"; }
+  catch (e) { return "seoul"; }
+})();
+if (window.JT_REGION === "gg1") document.write('<script src="data/apts_gg1.js?v=b82b81d5" onerror="window.__noGG=1"><\/script>');
+</script>
 
 <style>
 :root{--ink:#141a17;--ink3:#717b77;--line:#d7dcd9;--surface:#fbfcfb;--bg:#eff1f0;
@@ -134,6 +144,7 @@ const COLS = ["name","gu","dong","year","units","brand","far","park","lat","lng"
               "st","sw","lines","price","recent","edu","inf","fut","commute","px"];
 const SRC = (typeof RAW !== "undefined" && RAW.length) ? RAW
           : (typeof RAW_LIVE !== "undefined" && RAW_LIVE.length) ? RAW_LIVE : null;
+if (SRC && window.JT_REGION === "gg1" && typeof RAW_GG1 !== "undefined") for (const r of RAW_GG1) SRC.push(r);
 const APTS = SRC
   ? SRC.map(r => Array.isArray(r) ? Object.fromEntries(COLS.map((c,j)=>[c,r[j]])) : r)
   : SAMPLE;
@@ -177,7 +188,7 @@ function readScores() {
   } catch (e) { return null; }        // 사생활 보호 모드 등에서 접근이 막힐 수 있다
 }
 const SCORES = readScores();
-const MAP_VERSION = "2026-12-06-065d";     // 배포된 파일이 최신인지 확인용
+const MAP_VERSION = "2026-12-13-adc2";     // 배포된 파일이 최신인지 확인용
 
 const HASH = new URLSearchParams(location.hash.slice(1));
 const PICK = (HASH.get("pick") || "").split(",").filter(x=>x!=="").map(Number);
@@ -428,14 +439,14 @@ function init(){
         · ${rows.length.toLocaleString()}곳</b>
         <div style="margin-top:3px">진한 초록일수록 조건에 잘 맞는 곳입니다.
         ${SCORES.ts ? new Date(SCORES.ts).toLocaleString("ko-KR") + " 기준" : ""}</div>
-        <a href="app.html" style="display:inline-block;margin-top:8px;color:#0e6a4e">
+        <a href="app.html${window.JT_REGION === "gg1" ? "#gg1" : ""}" style="display:inline-block;margin-top:8px;color:#0e6a4e">
           → 조건 바꾸러 가기</a>`;
       banner.hidden = false;
     } else if (PICK_OK) {
       banner.innerHTML = `<b>추천 ${rows.length}곳만 표시 중</b>
         <div style="margin-top:3px">핀 앞의 번호가 추천 순위입니다.</div>
         <a href="${location.pathname}" style="display:inline-block;margin-top:8px;color:#0e6a4e">
-          → 서울 전체 보기</a>`;
+          → ${window.JT_REGION === "gg1" ? "전체" : "서울 전체"} 보기</a>`;
       banner.hidden = false;
       const bd = new kakao.maps.LatLngBounds();
       rows.forEach(r => bd.extend(new kakao.maps.LatLng(r.a.lat, r.a.lng)));
