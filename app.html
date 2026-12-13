@@ -303,7 +303,7 @@ header.top{
    서울만 볼 때 경기 1,400곳(약 2.5MB)까지 내려받지 않으려고 나눴습니다.
    ?r= 가 아니라 # 를 쓰는 이유: 아티팩트로 볼 때는 주소의 # 만 페이지까지 전달됩니다. */
 window.JT_REGION = /(^#|[#&])gg1\b/.test(location.hash) ? "gg1" : "seoul";
-if (window.JT_REGION === "gg1") document.write('<script src="data/apts_gg1.js?v=b82b81d5"><\/script>');
+if (window.JT_REGION === "gg1") document.write('<script src="data/apts_gg1.js?v=4231cb8c"><\/script>');
 </script>
 
 <script>
@@ -3886,10 +3886,12 @@ const REG = ["강남구","서초구","송파구","용산구","강동구","강북
              "구로구","금천구","노원구","도봉구","동대문구","동작구","마포구","서대문구","성동구",
              "성북구","양천구","영등포구","은평구","종로구","중구","중랑구",
              /* 경기 — 같은 날(2025-10-16) 규제지역으로 지정된 12곳 중 경기 1단계에 든 곳.
-                구리시와 고양시 일산동·서구는 규제지역이 아닙니다. */
+                구리시는 2026-07-01 부터 추가 지정됐습니다 (국토교통부 2026-06-30 발표, 화성 동탄·용인 기흥과 함께).
+                고양시 일산동·서구는 규제지역이 아닙니다 (2026-12-13 확인. 지정이 바뀌면 이 목록을 고쳐야 합니다). */
              "과천시","광명시","성남시 분당구","성남시 수정구","성남시 중원구","안양시 동안구",
-             "용인시 수지구","의왕시","하남시","수원시 영통구"];
-const NONREG_LABEL = "구리·고양 일산";             // 경기 1단계 중 비규제지역 (화면 표시용)
+             "용인시 수지구","의왕시","하남시","수원시 영통구","구리시"];
+const NONREG_LABEL = "고양 일산";                  // 경기 1단계 중 비규제지역 (화면 표시용)
+const NONREG_GU = "고양시 일산동구";               // 비규제지역 예산을 계산할 때 쓰는 대표 구
 
 /* 주담대 한도 — 규제지역은 **주택가격 구간별**로 상한이 다릅니다 (2025-10-16 시행).
      15억 이하        → 6억
@@ -3976,7 +3978,7 @@ function dsrCapPrincipal(){
   return (room/12)*(1-Math.pow(1+i,-n))/i;
 }
 function ltvRate(gu){
-  /* 이 앱의 단지는 전부 수도권입니다. 비규제지역(구리·고양 일산)이라도 6·27 대책
+  /* 이 앱의 단지는 전부 수도권입니다. 비규제지역(고양 일산)이라도 6·27 대책
      (2025-06-28 시행)으로 수도권은 다주택자 주담대 금지, 1주택자는 기존주택 처분 조건,
      생애최초 LTV 70% 입니다. 규제지역과 다른 건 무주택·처분조건 LTV(40% → 70%)뿐입니다. */
   if(S.own==="multi") return 0;                   // 다주택 — 수도권 주담대 불가
@@ -4311,7 +4313,7 @@ function stepBody(){
     <div class="q"><label class="qt">대출 규제 적용</label>
       ${chips("first",[[1,"생애최초 해당"],[0,"해당 없음"]],S.first?1:0)}
       <div class="hint">2025-10-16 부터 <b>서울 25개 구 전역이 규제지역</b>입니다${HAS_GG?
-        ` (경기 1단계는 ${NONREG_LABEL}을 뺀 10곳이 규제지역)`:""}.
+        ` (경기 1단계는 ${NONREG_LABEL}을 뺀 11곳이 규제지역)`:""}.
         주담대 한도는 집값에 따라 <b>15억 이하 6억 · 15억 초과~25억 이하 4억 · 25억 초과 2억</b>이고,
         LTV 는 무주택 40%(생애최초 70%) · 1주택 처분조건 40% · 1주택 유지/다주택 0% 입니다.${HAS_GG?
         ` 비규제지역(${NONREG_LABEL})은 무주택·처분조건 LTV 가 70% 입니다.`:""}
@@ -4321,8 +4323,8 @@ function stepBody(){
         <span style="color:var(--ink-3)">(LTV ${Math.round(ltvRate("마포구")*100)}% · ${won(capOf(mp))} 구간 상한 · DSR 40% 중 최저)</span></div>
       <div style="margin-top:8px">매수 가능 최대가 <span class="big">${won(mp)}</span>${HAS_GG?
         `<span style="color:var(--ink-3)"> 규제지역</span>`:""}</div>
-      ${HAS_GG&&Math.abs(budgetOf("구리시")-mp)>=100?`<div style="margin-top:4px">비규제지역(${NONREG_LABEL}) 매수 가능 최대가
-        <b class="num">${won(budgetOf("구리시"))}</b></div>`:""}
+      ${HAS_GG&&Math.abs(budgetOf(NONREG_GU)-mp)>=100?`<div style="margin-top:4px">비규제지역(${NONREG_LABEL}) 매수 가능 최대가
+        <b class="num">${won(budgetOf(NONREG_GU))}</b></div>`:""}
       <div style="margin-top:6px;font-size:12.5px;color:var(--ink-3)">취득세와 중개보수·등기비까지 차감한 금액입니다.
         DSR 한도는 스트레스 금리(입력 금리 + ${STRESS_PP}%p = ${(S.rate+STRESS_PP).toFixed(1)}%)로 계산합니다.</div>
     </div>`;
@@ -4775,7 +4777,7 @@ function renderResults(){
   app.innerHTML=`<div class="res">
     <div class="summary">
       <div class="stat"><span class="k">매수 가능 최대가</span><span class="v">${won(mpN)}</span>
-        <span class="s">${HAS_GG?`규제지역 기준${Math.abs(budgetOf("구리시")-mpN)>=100?` · ${NONREG_LABEL}은 ${won(budgetOf("구리시"))}`:""}`
+        <span class="s">${HAS_GG?`규제지역 기준${Math.abs(budgetOf(NONREG_GU)-mpN)>=100?` · ${NONREG_LABEL}은 ${won(budgetOf(NONREG_GU))}`:""}`
           :"서울 전역 규제지역"} · 자기자본 ${won(S.cash||0)} 기준</span></div>
       <div class="stat"><span class="k">대출 여력</span><span class="v">${won(cap)}</span>
         <span class="s">LTV ${Math.round(ltvRate("마포구")*100)}% · ${won(capOf(mpN))} 구간 상한 · DSR 40%(스트레스 ${(S.rate+STRESS_PP).toFixed(1)}%) 중 최저</span></div>

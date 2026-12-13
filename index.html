@@ -25,6 +25,13 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .cta:hover{background:#12805E;transform:translateY(-1px)}
 .cta b{display:block;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .cta span{display:block;font-size:13.5px;opacity:.85;margin-top:5px}
+.cta2{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);
+  background:var(--surface);border-radius:12px;padding:16px 22px;margin-top:10px;transition:.15s}
+.cta2:hover{border-color:var(--accent)}
+.cta2 b{display:block;font-size:15px;font-weight:600}
+.cta2 span{display:block;font-size:13px;color:var(--ink-3);margin-top:4px}
+.cta2 .beta{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);
+  border-radius:99px;padding:0 7px;margin:0 0 0 6px;vertical-align:2px}
 .steps{display:grid;gap:2px;margin:26px 0 0;counter-reset:s}
 .steps li{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:9px 0;
   font-size:13.5px;color:var(--ink-2);border-bottom:1px solid var(--line)}
@@ -60,6 +67,11 @@ td:last-child{color:var(--ink-3)}
     <span>6분이면 끝납니다. 점수 근거까지 펼쳐서 보여드립니다.</span>
   </a>
 
+  <a class="cta2" href="app.html#gg1">
+    <b>경기 1단계 포함해서 받기 <span class="beta">베타</span></b>
+    <span>성남·분당·과천·안양 동안·의왕·광명·하남·구리·용인 수지·수원 영통·고양 일산 1,404곳을 더합니다.</span>
+  </a>
+
   <ol class="steps">
     <li>보유 현금·소득으로 실제 매수 가능한 가격대를 확정합니다</li>
     <li>근무지·자녀·인프라·투자 성향을 물어봅니다</li>
@@ -78,6 +90,8 @@ td:last-child{color:var(--ink-3)}
     <tr><td>생활 인프라</td><td>카카오 로컬 API — 마트·병원·상권·공원</td></tr>
     <tr><td>통근시간</td><td>자가용: 카카오모빌리티 길찾기 · 대중교통: 서울시 대중교통환승경로 실측 + 수도권 지하철망 계산(서울시 역사마스터)</td></tr>
     <tr><td>통학로</td><td>TMAP 보행자 경로안내</td></tr>
+    <tr><td>경기 1단계 (베타)</td><td>생활 인프라: 소상공인 상가정보·LOCALDATA·공원 표준데이터 · 초등학교 위치: 브이월드 ·
+      자가용: TMAP · 대중교통: 서울시 환승경로 실측(경기 버스 구간 보정) + 지하철망 계산 · 중학교 학업성취는 아직 없음</td></tr>
   </table>
 
   <div class="note">
